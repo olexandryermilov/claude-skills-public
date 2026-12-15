@@ -1,0 +1,8 @@
+[
+  {"id": "debug-leftover", "type": "line_regex", "severity": "warn", "autofix": true,
+   "title": "debug output left in source", "paths": ["src/*"], "exclude_paths": ["*.test.*", "tests/*"],
+   "pattern": "console\\.(log|debug)\\(|debugger;"},
+  {"id": "tests-missing", "type": "companion", "severity": "warn",
+   "title": "source changed, no test changed", "when_changed": ["src/*"], "exclude_paths": ["src/components/*", "*.css", "*.test.*"],
+   "unless_changed": ["tests/*", "*.test.*", "*.spec.*"]}
+]

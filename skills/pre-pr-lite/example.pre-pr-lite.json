@@ -1,0 +1,98 @@
+{
+  "checks": [
+    {
+      "name": "format",
+      "cmd": "npx prettier --check ."
+    },
+    {
+      "name": "lint",
+      "cmd": "npm run lint"
+    },
+    {
+      "name": "typecheck",
+      "cmd": "npm run typecheck"
+    },
+    {
+      "name": "unit",
+      "cmd": "npm test",
+      "slow": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "debug-leftover",
+      "type": "line_regex",
+      "severity": "warn",
+      "autofix": true,
+      "title": "debug output left in source",
+      "paths": ["src/*"],
+      "exclude_paths": ["*.test.*", "tests/*"],
+      "pattern": "console\\.(log|debug)\\(|debugger;"
+    },
+    {
+      "id": "float-nutrition-math",
+      "type": "line_regex",
+      "severity": "warn",
+      "title": "nutrition arithmetic outside Decimal.js",
+      "detail": "AGENTS.md: keep nutrition arithmetic in Decimal.js; round only for display. Number/parseFloat/toFixed on nutrient values drift on fractional input (125,5 x 2,5).",
+      "paths": ["src/domain/*", "src/server/*"],
+      "exclude_paths": ["*.test.*"],
+      "pattern": "\\bNumber\\(|parseFloat\\(|\\.toFixed\\(|Math\\.round\\("
+    },
+    {
+      "id": "unknown-to-zero",
+      "type": "line_regex",
+      "severity": "warn",
+      "title": "unknown nutrient may become a known zero",
+      "detail": "AGENTS.md: preserve unknown nutrient values as null. `?? 0` / `|| 0` on a nutrient turns unknown into a stated zero and loses the incomplete marker.",
+      "paths": ["src/domain/*", "src/server/*", "src/components/*"],
+      "exclude_paths": ["*.test.*"],
+      "pattern": "(protein|fat|carbs|sugars|fiber|kcal|totals)\\S*\\s*(\\?\\?|\\|\\|)\\s*['\"]?0"
+    },
+    {
+      "id": "unscoped-entry-lookup",
+      "type": "line_regex",
+      "severity": "block",
+      "title": "diary entry looked up without the user scope",
+      "detail": "two accounts share one database and diaries are private. every diaryEntry read/write must filter by the owner (where: { id, day: { userId } }).",
+      "paths": ["src/server/*"],
+      "exclude_paths": ["*.test.*"],
+      "pattern": "diaryEntry\\.(findUnique|findFirst|update|delete)\\(",
+      "window": 6,
+      "forbid_nearby": "userId"
+    },
+    {
+      "id": "docs-decision-log",
+      "type": "companion",
+      "severity": "warn",
+      "title": "behavior changed, decision log not updated",
+      "detail": "AGENTS.md: append a dated entry to docs/decision-log.md for a consequential choice, and update docs/feature-map.md and project-status.md.",
+      "when_changed": ["src/server/*", "src/domain/*", "prisma/*"],
+      "exclude_paths": ["*.test.*"],
+      "unless_changed": ["docs/decision-log.md"]
+    },
+    {
+      "id": "tests-missing",
+      "type": "companion",
+      "severity": "warn",
+      "title": "source changed, no test changed",
+      "when_changed": ["src/server/*", "src/domain/*"],
+      "exclude_paths": ["*.test.*"],
+      "unless_changed": ["tests/*", "*.test.*"]
+    },
+    {
+      "id": "env-committed",
+      "type": "line_regex",
+      "severity": "block",
+      "title": "secret-looking value added",
+      "paths": ["*"],
+      "exclude_paths": ["*.md", ".env.example", "package-lock.json"],
+      "pattern": "(API_KEY|SECRET|TOKEN|PASSWORD)\\s*[=:]\\s*['\"]?[A-Za-z0-9_\\-]{16,}"
+    }
+  ],
+  "groups": {
+    "docs not updated": "decision.?log|feature docs|feature map|docs-",
+    "arithmetic outside Decimal": "decimal|float-nutrition",
+    "missing tests": "no (postgresql |integration )?test|tests-missing|integration-tests"
+  }
+}

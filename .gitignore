@@ -1,0 +1,11 @@
+# session-index runtime data — personal transcripts, never commit
+skills/session-index/archive/
+skills/session-index/sessions.jsonl
+skills/session-index/sessions.md
+*.log
+
+# junk
+.DS_Store
+__pycache__/
+*.pyc
+*.bak.*
